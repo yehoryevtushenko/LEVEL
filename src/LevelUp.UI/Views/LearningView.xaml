@@ -1,0 +1,242 @@
+<UserControl x:Class="LevelUp.UI.Views.LearningView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="980">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Resources/AppResources.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid x:Name="LearningRootGrid" Background="{StaticResource PageBrush}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="260"/>
+      <ColumnDefinition Width="14"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <DockPanel x:Name="LearningPathsPanel">
+      <Border DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsLearningTrashOpen}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <StackPanel>
+          <TextBlock Text="Новий напрям" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock Text="Назва" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+          <TextBox x:Name="NewPathNameTextBox" Text="{Binding NewPathName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+          <TextBlock Text="Ціль (необов'язково)" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+          <TextBox x:Name="NewPathGoalTextBox" Text="{Binding NewPathGoal, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+          <TextBlock Text="Рівень (необов'язково)" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+          <TextBox x:Name="NewPathLevelTextBox" Text="{Binding NewPathLevel, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+          <Button x:Name="AddLearningPathButton" Content="+ Додати напрям" Command="{Binding AddLearningPath}" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </Border>
+
+      <Border DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsLearningTrashOpen}" Value="True">
+                <Setter Property="Visibility" Value="Visible"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <StackPanel>
+          <TextBlock Text="Корзина" FontWeight="SemiBold"/>
+          <TextBlock Text="Видалені напрями можна відновити або видалити назавжди."
+                     Foreground="{StaticResource MutedBrush}"
+                     FontSize="11"
+                     Margin="0,4,0,0"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
+      <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="TrashLearningPathButton"
+                  Content="У корзину"
+                  Command="{Binding TrashLearningPath}"
+                  Margin="0,0,6,0">
+            <Button.Style>
+              <Style TargetType="Button">
+                <Setter Property="Visibility" Value="Visible"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsLearningTrashOpen}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <Button Content="{Binding LearningTrashButtonLabel}"
+                  Command="{Binding ToggleLearningTrash}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Setter Property="Visibility" Value="Collapsed"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLearningTrashOpen}" Value="True">
+                  <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+          <Button Content="Відновити"
+                  Command="{Binding RestoreLearningPath}"
+                  Background="#274C50"
+                  Margin="0,0,6,0"/>
+          <Button Content="Видалити назавжди"
+                  Command="{Binding DeleteLearningPathPermanently}"
+                  Background="#7F1D1D"/>
+        </StackPanel>
+      </StackPanel>
+
+      <ListBox x:Name="LearningPathsListBox"
+               ItemsSource="{Binding ActiveLearningPathList}"
+               SelectedItem="{Binding SelectedPath}"
+               Background="#171C2C"
+               BorderBrush="#28334B">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Margin="0,2">
+              <TextBlock Text="{Binding Name}"/>
+              <TextBlock Text="{Binding DeletedAtLabel, StringFormat=Видалено {0}}"
+                         Foreground="{StaticResource MutedBrush}"
+                         FontSize="10"
+                         Margin="0,2,0,0">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsDeleted}" Value="True">
+                        <Setter Property="Visibility" Value="Visible"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <ScrollViewer x:Name="LearningDetailsScrollViewer" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+      <StackPanel DataContext="{Binding SelectedPath}">
+        <TextBlock x:Name="LearningPathTitleText" Text="{Binding Name}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Foreground="{StaticResource MutedBrush}"
+                   Margin="0,4,0,0"
+                   Text="{Binding DeletedAtLabel, StringFormat=У корзині з {0}}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Visibility" Value="Collapsed"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDeleted}" Value="True">
+                  <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <TextBlock x:Name="LearningPathGoalText"
+                   Text="{Binding Goal}"
+                   Foreground="{StaticResource MutedBrush}"
+                   Margin="0,4,0,0"
+                   TextWrapping="Wrap"/>
+        <TextBlock x:Name="LearningPathLevelText"
+                   Text="{Binding Level, StringFormat=Рівень: {0}}"
+                   Foreground="{StaticResource MutedBrush}"
+                   Margin="0,2,0,0"/>
+        <TextBlock x:Name="LearningPathProgressText"
+                   Text="{Binding CompletionPercent, Mode=OneWay, StringFormat={}{0}% завершено}"
+                   Margin="0,8,0,4"/>
+        <ProgressBar x:Name="LearningPathProgressBar"
+                     Value="{Binding CompletionPercent, Mode=OneWay}"
+                     Maximum="100"
+                     Height="6"
+                     BorderThickness="0"
+                     Background="#273149"
+                     Foreground="{StaticResource MintBrush}"/>
+        <TextBlock Text="Теми"
+                   FontWeight="SemiBold"
+                   Margin="0,14,0,6"/>
+        <ItemsControl x:Name="LearningTopicsList" ItemsSource="{Binding Topics}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="#2C3850" BorderThickness="0,0,0,1" Padding="6">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Button Content="✓"
+                          Command="{Binding DataContext.CompleteTopic, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          CommandParameter="{Binding}"
+                          Padding="3"
+                          Background="Transparent">
+                    <Button.Style>
+                      <Style TargetType="Button">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding DataContext.IsLearningTrashOpen, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Button.Style>
+                  </Button>
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Оберіть або додайте напрям зліва."
+                   Foreground="{StaticResource MutedBrush}"
+                   Margin="0,20,0,0">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Visibility" Value="Collapsed"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.SelectedPath, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Null}">
+                  <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <TextBlock Text="Контекст для AI (пройдені теми)"
+                   FontWeight="SemiBold"
+                   Margin="0,16,0,6"/>
+        <Border Background="{StaticResource InputBrush}"
+                BorderBrush="{StaticResource InputBorderBrush}"
+                BorderThickness="1"
+                Padding="8,6"
+                MinHeight="120">
+          <TextBlock Text="{Binding DataContext.SelectedPathContext, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"
+                     TextWrapping="Wrap"/>
+        </Border>
+        <TextBlock Text="План занять через AI буде додано після підключення ключа у Налаштуваннях."
+                   Foreground="{StaticResource MutedBrush}"
+                   FontSize="11"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"/>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

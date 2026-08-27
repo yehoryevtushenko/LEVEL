@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>8d9d4aa0-92ef-4c43-a874-1df8560dfd3b</UserSecretsId>
+    <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
+  </PropertyGroup>
+  <!-- VS designer: resolve framework refs before XAML compile (fixes System.Object / mscorlib MC1000). -->
+  <PropertyGroup Condition="'$(DesignTimeBuild)' == 'true'">
+    <MarkupCompilePass1DependsOn>
+      ResolveFrameworkReferences;
+      ResolveTargetingPackAssets;
+      ResolveReferences;
+      $(MarkupCompilePass1DependsOn)
+    </MarkupCompilePass1DependsOn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LevelUp.Core\LevelUp.Core.csproj" />
+    <ProjectReference Include="..\LevelUp.Domain\LevelUp.Domain.csproj" />
+    <ProjectReference Include="..\LevelUp.Infrastructure\LevelUp.Infrastructure.csproj" />
+  </ItemGroup>
+  <!-- Sprite sheet ships inside the assembly — required for store/MSIX installs. -->
+  <ItemGroup>
+    <Resource Include="..\..\icons.png" Link="icons.png" />
+  </ItemGroup>
+</Project>

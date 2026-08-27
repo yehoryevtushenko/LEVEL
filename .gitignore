@@ -1,0 +1,37 @@
+# Build
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+build/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.rsuser
+*.sln.docstates
+
+# NuGet
+**/packages/
+project.lock.json
+project.fragment.lock.json
+
+# OS / local
+desktop.ini
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+*.pfx
+appsettings.*.local.json
+
+# Local scratch / diagnostics
+markup-diag.txt
+SQLQuery1.sql
+diff src/
+
+# Temp images (keep icons.png, Neo.ico)
+[0-9a-f][0-9a-f][0-9a-f][0-9a-f]*-[0-9a-f-]*.png

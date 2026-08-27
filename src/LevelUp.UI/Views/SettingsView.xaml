@@ -1,0 +1,163 @@
+<UserControl x:Class="LevelUp.UI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="980">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Resources/AppResources.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <ScrollViewer x:Name="SettingsScrollViewer" Background="{StaticResource PageBrush}" VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="SettingsRootPanel">
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Скидання прогресу" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="Очищає виконання завдань, навчальні траєкторії та довідник активностей. Планування та огляд почнуться заново з 03.08.2026."
+                     Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10" TextWrapping="Wrap"/>
+          <Button Content="Скинути весь прогрес"
+                  Command="{Binding ResetAllProgress}"
+                  Background="#7F1D1D"
+                  HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding ResetProgressStatus}"
+                     Foreground="{StaticResource MutedBrush}"
+                     TextWrapping="Wrap"
+                     Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Іконки активностей (NeonGlow)" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="PNG-іконки для кожної активності. У списку показується лише обране значення."
+                     Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10"/>
+          <ItemsControl ItemsSource="{Binding Catalog}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="280"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                  <ComboBox Grid.Column="1"
+                            Style="{StaticResource IconImageComboBox}"
+                            ItemsSource="{Binding DataContext.ImageIcons, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            SelectedValuePath="FileName"
+                            SelectedValue="{Binding IconImagePath, UpdateSourceTrigger=PropertyChanged}"
+                            ItemTemplate="{StaticResource IconOptionItemTemplate}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="Зберегти іконки" Command="{Binding SaveIconSettings}" Background="#274C50" Margin="0,12,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Штучний інтелект — навчальні плани" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="Ключ і промпти зберігаються локально. Контекст пройдених тем формується автоматично на вкладці «Навчальні траєкторії»."
+                     Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10" TextWrapping="Wrap"/>
+          <TextBlock Text="API-ключ"/>
+          <TextBox Text="{Binding App.AiApiKey, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+          <TextBlock Text="Модель (наприклад gpt-4o-mini)"/>
+          <TextBox Text="{Binding App.AiModel, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+          <TextBlock Text="Base URL (необов'язково, для сумісних API)"/>
+          <TextBox Text="{Binding App.AiBaseUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+          <TextBlock Text="System prompt"/>
+          <TextBox Text="{Binding App.LearningPlanSystemPrompt, UpdateSourceTrigger=PropertyChanged}"
+                   MinHeight="72" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,4,0,8"/>
+          <TextBlock Text="User prompt (шаблон). Плейсхолдери: {topic}, {goal}, {level}, {context}"/>
+          <TextBox Text="{Binding App.LearningPlanUserPromptTemplate, UpdateSourceTrigger=PropertyChanged}"
+                   MinHeight="96" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,4,0,8"/>
+          <Button Content="Зберегти AI" Command="{Binding SaveAiSettings}" Background="#274C50" HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding AiSettingsStatus}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Obsidian" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="Markdown-файл для обраного тижня." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10"/>
+          <TextBlock Text="Шлях до vault"/>
+          <TextBox Text="{Binding App.ObsidianVaultPath, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+          <Button Content="Експортувати обраний тиждень" Command="{Binding ExportObsidian}" Background="#274C50" HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding ObsidianStatus}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Google Calendar" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="Експорт .ics — імпортуйте файл у Google Calendar." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10"/>
+          <TextBlock Text="Папка для .ics"/>
+          <TextBox Text="{Binding App.GoogleCalendarFolder, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+          <Button Content="Експортувати .ics" Command="{Binding ExportGoogleCalendar}" Background="#274C50" HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding GoogleCalendarStatus}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Сповіщення і трей" FontSize="17" FontWeight="SemiBold"/>
+          <CheckBox Content="Згортати в трей при закритті" IsChecked="{Binding App.MinimizeToTray}" Margin="0,8,0,0"/>
+          <CheckBox Content="Сповіщення про активності" IsChecked="{Binding App.EnableNotifications}" Margin="0,6,0,0"/>
+          <Button Content="Зберегти" Command="{Binding SaveAppSettings}" Background="#274C50" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="База даних" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="JSON — локальне збереження; SQL Server Express — за потреби." Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,3,0,10"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="170"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="Сховище"/>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding DatabaseProviders}" SelectedItem="{Binding Database.Provider}"/>
+            <TextBlock Grid.Row="1" Text="Інстанс SQL" Margin="0,8,0,0" VerticalAlignment="Center"/>
+            <Grid Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <ComboBox Grid.Column="0" IsEditable="True" ItemsSource="{Binding SqlInstances}" Text="{Binding SelectedSqlInstance, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+              <Button Grid.Column="1" Content="↻" Command="{Binding RefreshSqlInstances}" Padding="8,4" ToolTip="Оновити список інстансів"/>
+            </Grid>
+            <TextBlock Grid.Row="2" Text="Збережене підключення" Margin="0,8,0,0"/>
+            <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding SavedConnections}" SelectedItem="{Binding SelectedSavedConnection}" DisplayMemberPath="Name" Margin="0,8,0,0"/>
+            <TextBlock Grid.Row="3" Text="Назва профілю" Margin="0,8,0,0"/>
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ConnectionProfileName, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0"/>
+            <TextBlock Grid.Row="4" Text="База даних" Margin="0,8,0,0"/>
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Database.DatabaseName}" Margin="0,8,0,0"/>
+            <CheckBox Grid.Row="5" Grid.Column="1" Content="Автентифікація Windows" IsChecked="{Binding Database.WindowsAuthentication}" Margin="0,8,0,0"/>
+          </Grid>
+          <WrapPanel Margin="0,12,0,0">
+            <Button Content="Підключити і створити схему" Command="{Binding ConnectAndEnsureSchema}" Background="#274C50"/>
+            <Button Content="Зберегти профіль" Command="{Binding SaveConnectionProfile}"/>
+            <Button Content="Зберегти" Command="{Binding SaveDatabase}"/>
+            <Button Content="Перевірити" Command="{Binding TestDatabase}"/>
+            <Button Content="Міграція JSON → SQL" Command="{Binding MigrateJson}"/>
+          </WrapPanel>
+          <TextBlock Text="{Binding DatabaseStatus}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

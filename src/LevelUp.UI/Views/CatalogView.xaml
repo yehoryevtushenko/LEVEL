@@ -1,0 +1,71 @@
+<UserControl x:Class="LevelUp.UI.Views.CatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="980">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Resources/AppResources.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid Background="{StaticResource PageBrush}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="290"/>
+      <ColumnDefinition Width="14"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,7">
+        <Button Content="+ Додати" Command="{Binding AddActivity}"/>
+        <Button Content="Дублювати" Command="{Binding DuplicateActivity}"/>
+      </StackPanel>
+      <ListBox ItemsSource="{Binding Catalog}" SelectedItem="{Binding SelectedActivity}" DisplayMemberPath="Name" Background="#171C2C" BorderBrush="#28334B"/>
+    </DockPanel>
+    <ScrollViewer Grid.Column="2">
+      <StackPanel DataContext="{Binding SelectedActivity}">
+        <TextBlock Text="Властивості активності" FontSize="17" FontWeight="SemiBold"/>
+        <TextBlock Text="Назва" Margin="0,9,0,0"/>
+        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="Категорія" Margin="0,7,0,0"/>
+        <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="Іконка (NeonGlow)" Margin="0,7,0,0"/>
+        <ComboBox Style="{StaticResource IconImageComboBox}"
+                  ItemsSource="{Binding DataContext.ImageIcons, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                  SelectedValuePath="FileName"
+                  SelectedValue="{Binding IconImagePath, UpdateSourceTrigger=PropertyChanged}"
+                  ItemTemplate="{StaticResource IconOptionItemTemplate}"
+                  MinWidth="280"
+                  HorizontalAlignment="Left"
+                  Margin="0,4,0,0"/>
+        <TextBlock Text="Або імпортуйте власне зображення" Margin="0,7,0,0" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+          <Button Content="Обрати PNG/JPG…" Command="{Binding DataContext.PickActivityImage, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+          <TextBlock Text="{Binding IconImagePath}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
+        </StackPanel>
+        <TextBlock Text="Нагадування за N хв (0=вимк.)" Margin="0,7,0,0"/>
+        <TextBox Text="{Binding ReminderMinutesBefore, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="Колір (HEX)" Margin="0,7,0,0"/>
+        <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="Опис" Margin="0,7,0,0"/>
+        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" MinHeight="42" TextWrapping="Wrap" AcceptsReturn="True"/>
+        <TextBlock Text="Тип прогресії" Margin="0,7,0,0"/>
+        <ComboBox ItemsSource="{Binding DataContext.ProgressionTypes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding ProgressionType}"/>
+        <TextBlock Text="Правило перенесення" Margin="0,7,0,0"/>
+        <ComboBox ItemsSource="{Binding DataContext.TransferRules, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding TransferRule}"/>
+        <TextBlock Text="Тривалість за замовчуванням, хв" Margin="0,7,0,0"/>
+        <TextBox Text="{Binding DefaultDurationMinutes}"/>
+        <CheckBox Content="Враховувати у статистиці" IsChecked="{Binding IncludeInStatistics}" Margin="0,8,0,8"/>
+        <StackPanel Orientation="Horizontal">
+          <Button Content="↑" Command="{Binding DataContext.MoveActivityUp, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+          <Button Content="↓" Command="{Binding DataContext.MoveActivityDown, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+          <Button Content="Видалити" Command="{Binding DataContext.DeleteActivity, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+          <Button Content="Зберегти" Command="{Binding DataContext.SaveActivity, RelativeSource={RelativeSource AncestorType=UserControl}}" Background="#274C50"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

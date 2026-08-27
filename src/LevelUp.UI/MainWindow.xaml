@@ -1,0 +1,120 @@
+<Window x:Class="LevelUp.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:LevelUp.UI.Views"
+        Title="Level Up" Width="1280" Height="800" MinWidth="980" MinHeight="640"
+        Background="{StaticResource PageBrush}" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="CanResize">
+  <Grid x:Name="RootGrid">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="205"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+    <Border x:Name="SidebarBorder"
+            Background="#111726"
+            BorderBrush="#28334B"
+            BorderThickness="0,0,1,0">
+      <Grid x:Name="SidebarLayoutGrid" Margin="14,16">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel x:Name="NavigationPanel" Grid.Row="0">
+          <TextBlock x:Name="AppTitleText" Text="LEVEL UP" FontSize="22" FontWeight="Bold"/>
+          <TextBlock x:Name="AppSubtitleText" Text="особистий розвиток" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,2,0,14"/>
+          <Button x:Name="NavDashboardButton" Style="{StaticResource Nav}" Command="{Binding GoDashboard}" Content="▦  Огляд"/>
+          <Button x:Name="NavPlannerButton" Style="{StaticResource Nav}" Command="{Binding GoPlanner}" Content="□  Планування"/>
+          <Button x:Name="NavLearningButton" Style="{StaticResource Nav}" Command="{Binding GoLearning}" Content="▤  Навчальні траєкторії"/>
+          <Button x:Name="NavCatalogButton" Style="{StaticResource Nav}" Command="{Binding GoCatalog}" Content="✦  Довідник активностей"/>
+          <Button x:Name="NavSettingsButton" Style="{StaticResource Nav}" Command="{Binding GoSettings}" Content="⚙  Налаштування"/>
+        </StackPanel>
+        <Border x:Name="WindowDragRegion"
+                Grid.Row="1"
+                Background="Transparent"
+                Cursor="SizeAll"
+                PreviewMouseLeftButtonDown="DragRegion_MouseDown"/>
+        <UniformGrid x:Name="WindowCommandsPanel"
+                     Grid.Row="2"
+                     Rows="1"
+                     Columns="4"
+                     Margin="0,0,0,10">
+          <Button x:Name="MinimizeWindowButton"
+                  Style="{StaticResource NavWindow}"
+                  Content="─"
+                  ToolTip="Згорнути в панель завдань"
+                  Click="MinimizeWindowButton_Click"/>
+          <Button x:Name="MaximizeWindowButton"
+                  Style="{StaticResource NavWindow}"
+                  Content="□"
+                  ToolTip="Розгорнути на весь екран"
+                  Click="MaximizeWindowButton_Click"/>
+          <Button x:Name="TrayWindowButton"
+                  Style="{StaticResource NavWindow}"
+                  Content="▼"
+                  ToolTip="Згорнути в системний трей"
+                  Click="TrayWindowButton_Click"/>
+          <Button x:Name="CloseWindowButton"
+                  Style="{StaticResource NavWindow}"
+                  Content="✕"
+                  ToolTip="Закрити програму"
+                  Click="CloseWindowButton_Click"/>
+        </UniformGrid>
+      </Grid>
+    </Border>
+    <Grid x:Name="ContentGrid" Grid.Column="1" Margin="16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid x:Name="PageHeaderGrid" Margin="0,0,0,8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel x:Name="PageTitlePanel" Grid.Column="0" VerticalAlignment="Center">
+          <TextBlock x:Name="PageTitleText" Text="{Binding PageTitle}" FontSize="25" FontWeight="SemiBold"/>
+          <TextBlock x:Name="TodayLabelText" Text="{Binding TodayLabel}" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" FontSize="11"/>
+        </StackPanel>
+        <StackPanel x:Name="PlannerMonthNavPanel"
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Margin="22,0,12,0"
+                    Visibility="{Binding IsPlanner, Converter={StaticResource BoolToVisibility}}">
+          <Button x:Name="PreviousMonthButton" Content="◀" Command="{Binding PreviousPlannerMonth}" Padding="6,2" Margin="0,0,4,0" ToolTip="Попередній місяць"/>
+          <TextBlock x:Name="PlannerMonthLabelText" Text="{Binding PlannerMonthLabel}" VerticalAlignment="Center" MinWidth="120" TextAlignment="Center" FontWeight="SemiBold"/>
+          <Button x:Name="NextMonthButton" Content="▶" Command="{Binding NextPlannerMonth}" Padding="6,2" Margin="4,0,0,0" ToolTip="Наступний місяць"/>
+        </StackPanel>
+        <StackPanel x:Name="PlannerWeekNavPanel"
+                    Grid.Column="2"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding IsPlanner, Converter={StaticResource BoolToVisibility}}">
+          <Button x:Name="PreviousWeekButton" Content="◀" Command="{Binding PreviousWeek}" Padding="6,2" Margin="0,0,4,0" ToolTip="Попередній тиждень"/>
+          <ComboBox x:Name="WeekSelectorComboBox" Width="200" ItemsSource="{Binding WeekOptions}" SelectedItem="{Binding SelectedWeek}" DisplayMemberPath="Label"/>
+          <Button x:Name="NextWeekButton" Content="▶" Command="{Binding NextWeek}" Padding="6,2" Margin="4,0,0,0" ToolTip="Наступний тиждень"/>
+        </StackPanel>
+        <ScrollViewer x:Name="WeekHeatmapScrollViewer"
+                      Grid.Column="4"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled"
+                      VerticalAlignment="Center"
+                      MaxWidth="520"
+                      Visibility="{Binding IsPlanner, Converter={StaticResource BoolToVisibility}}">
+          <views:WeekHeatmapView x:Name="WeekHeatmapHost"/>
+        </ScrollViewer>
+      </Grid>
+      <Grid x:Name="ContentViewsGrid" Grid.Row="1">
+        <views:DashboardView x:Name="DashboardViewHost" Visibility="{Binding IsDashboard, Converter={StaticResource BoolToVisibility}}"/>
+        <views:PlannerView x:Name="PlannerViewHost" Visibility="{Binding IsPlanner, Converter={StaticResource BoolToVisibility}}"/>
+        <views:CatalogView x:Name="CatalogViewHost" Visibility="{Binding IsCatalog, Converter={StaticResource BoolToVisibility}}"/>
+        <views:LearningView x:Name="LearningViewHost" Visibility="{Binding IsLearning, Converter={StaticResource BoolToVisibility}}"/>
+        <views:SettingsView x:Name="SettingsViewHost" Visibility="{Binding IsSettings, Converter={StaticResource BoolToVisibility}}"/>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
