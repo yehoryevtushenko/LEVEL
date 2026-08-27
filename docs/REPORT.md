@@ -2,55 +2,73 @@
 
 ## Постановка задачі
 
-**Level Up** — персональний десктопний планувальник розвитку для підлітка на період **двох років**. Застосунок допомагає планувати щоденні активності (здоров'я, сила, навчання, програмування, музика, велосипед, відновлення), відстежувати прогрес, будувати навчальні траєкторії та інтегруватися з зовнішніми інструментами (Obsidian, Google Calendar).
+**Level Up** — персональний десктопний планувальник розвитку на горизонт **двох років** (104 тижні). Продукт допомагає школяру з реалістичним навантаженням скласти детальні плани навчання та розвитку за напрямами, інтегрувати їх у щоденний графік, відстежувати виконання та експортувати розклад у зовнішні інструменти (Obsidian, Google Calendar).
 
-### Технічний стек і архітектура
+### Контекст користувача
 
-- **Платформа:** WPF, патерн **MVVM**, **.NET 8+** (UI — `net9.0-windows`, Core/Domain/Infrastructure — `net9.0`)
-- **Рішення:** `LevelUp.sln` з чотирма проєктами:
-  - **LevelUp.Domain** — моделі даних, enum-и, `LevelUpData`
-  - **LevelUp.Core** — бізнес-логіка планувальника (`PlannerService`, `IPlannerService`, `IDataStore`, дефолтні активності, міграції схеми JSON)
-  - **LevelUp.Infrastructure** — збереження (JSON, SQL Server), експорт, іконки, AI-контекст
-  - **LevelUp.UI** — WPF-інтерфейс, ViewModel-и, UserControl-и для Visual Studio Designer
+Цільовий користувач — **школяр, який одночасно навчається в двох школах**: українській та німецькій. Час обмежений; навантаження включає обидві навчальні програми, домашні завдання, підготовку до контрольних, а також інші активності (здоров'я, спорт, програмування, музика тощо). Застосунок має будувати **реалістичний графік**, який враховує фактичне навантаження двох шкіл і не допускає перевантаження.
+
+У коді це відображено через окремі іконки та категорії **Ukrainian** / **German**, навчальний блок «Математика / німецька» у типовому тижні (`PlannerService`), резервний блок для перенесених завдань і heatmap на **104 тижні** — повний двохрічний горизонт планування.
+
+### Вхідні дані
+
+Користувач задає умови, на основі яких система формує план:
+
+| Джерело | Що вводиться |
+|--------|----------------|
+| **Напрями розвитку (Learning)** | Для кожного напряму — **назва**, **мета** (`Goal`), **поточний рівень** (`Level`); теми додаються вручну або генеруються через AI |
+| **Довідник активностей (Catalog)** | Існуючі активності: тривалість, розклад по днях, правила перенесення, нагадування |
+| **Планувальник (Planner)** | Конкретні завдання на тиждень: дата, час, тривалість, опис |
+| **Налаштування (Settings)** | Доступний час (неявно — через розклад активностей), обмеження, параметри AI (API key, model, base URL, system/user prompt templates) |
+
+**Фіксовані параметри контексту:** доступний час доби, шкільне навантаження (дві школи), існуючі активності з каталогу, правила перенесення (`TransferRule`) та обмеження користувача.
+
+**Цілі по темах** фіксуються на рівні кожного напряму (`LearningPath.Goal`) і мають бути **розписані на 2 роки** — через список тем (`LearningTopic`) з позначенням пройдених, поточної та майбутніх.
+
+### Напрями розвитку
+
+Система веде **напрями розвитку** — це не просто список завдань, а структуровані траєкторії (`LearningPath` + `LearningTopic`):
+
+- За кожним напрямом, згідно з метою користувача, формується **план навчання і розвитку** — набір тем із порядком, статусом виконання (`IsCompleted`, `IsCurrent`) та нотатками.
+- План має бути складений на рівні **світового фахівця (ultra expert)**: детальний, базований на дослідженнях, аналізі, сучасних тенденціях і усталених практиках. Це очікувана якість AI-генерації, а не ручного заповнення.
+- Мета **зафіксована по кожному напряму** (`Goal`) і **розписана на 2 роки** через теми з `SortOrder`, прогресом (`CompletionPercent`) та soft delete (корзина).
+
+Приклади напрямів у контексті користувача: програмування (SQL/C#), математика, німецька мова, фізичний розвиток, музика.
+
+### AI-логіка (ключова частина продукту)
+
+AI — центральний механізм формування планів розвитку:
+
+1. **Користувач вводить мету** по кожному напряму (`NewPathGoal` → `LearningPath.Goal`).
+2. **Програма сама формує промпт** на основі цілей і контексту:
+   - `LearningPlanContextBuilder` (LevelUp.Core) збирає контекст: назва напряму, ціль, рівень, пройдені / поточна / майбутні теми;
+   - результат доступний у UI як `SelectedPathContext` (екран Learning) — готовий текст для AI;
+   - шаблони промптів зберігаються в `AppSettings`: `LearningPlanSystemPrompt`, `LearningPlanUserPromptTemplate`; параметри підключення — `AiApiKey`, `AiModel`, `AiBaseUrl`.
+3. **За допомогою AI** (зовнішній LLM API) складається детальний план розвитку — перелік тем, послідовність, рекомендації на 2 роки.
+4. **План інтегрується у графік повного часу** згідно реального навантаження:
+   - `PlannerService` генерує тижневий розклад з урахуванням активностей (навчання, програмування, спорт, відновлення, резерв);
+   - `PlanForActivity` будує розклад активності на **до 104 тижнів** вперед;
+   - heatmap 104 тижнів відображає виконання по всьому двохрічному горизонту.
+
+*Поточний стан реалізації:* інфраструктура AI (налаштування, формування контексту, шаблони промптів, збереження ключів через User Secrets) реалізована; прямий виклик LLM API для автоматичного наповнення тем — наступний крок розробки.
 
 ### Сценарії використання
 
 1. **Огляд (Dashboard)** — відсоток виконання поточного тижня, список завдань на сьогодні з іконками та гіперпосиланнями
 2. **Планування (Planner)** — тижневий план з навігацією по місяцях/тижнях, heatmap 104 тижні, редагування рядків завдань inline
 3. **Довідник активностей (Catalog)** — CRUD активностей, іконки NeonGlow, нагадування, правила перенесення
-4. **Навчальні траєкторії (Learning)** — напрями з темами, корзина, AI-контекст для генерації планів
-5. **Налаштування (Settings)** — іконки, AI, Obsidian, Google Calendar (.ics), трей/сповіщення, база даних, скидання прогресу
+4. **Навчальні траєкторії (Learning)** — створення напрямів з метою та рівнем, теми, корзина, **AI-контекст** для генерації планів
+5. **Налаштування (Settings)** — іконки, **AI** (ключ, модель, промпти), Obsidian, Google Calendar (.ics), трей/сповіщення, база даних, скидання прогресу
 
-### Вимоги до збереження даних
+### Технічна частина (підтримуюча інфраструктура)
 
-- **JSON за замовчуванням** — offline-first, `%LOCALAPPDATA%\LevelUp\Data\levelup.json` з атомарним записом (`.tmp` + backup `.bak`)
-- **SQL Server Express (опційно)** — `AdaptiveDataStore`: JSON завжди source of truth; при `Provider=SqlServerExpress` — синхронізація з SQL з graceful fallback при недоступності сервера
-- Документація схеми: `docs/SQL_SERVER_SETUP.md`
+Реалізація не замінює бізнес-логіку, а забезпечує її роботу:
 
-### Інтеграції
-
-- **Obsidian** — експорт обраного тижня у Markdown з front matter і чеклістами
-- **Google Calendar** — експорт `.ics` для імпорту в календар
-- **Системний трей** — згортання при закритті (опційно), контекстне меню «Відкрити / Вихід»
-- **Сповіщення** — нагадування за N хвилин до активності, toast і modal alert з мотиваційними цитатами
-
-### Іконки
-
-- Набір **NeonGlow** зі sprite-sheet `icons.png` (5×2 сітка), вбудований у збірку (`pack://application`)
-- Користувацькі PNG/JPG у `%LOCALAPPDATA%\LevelUp\Icons`
-- Призначення іконок категоріям у Settings і Catalog
-
-### UI / Visual Studio Designer
-
-- Кожен основний екран — окремий **UserControl** (`DashboardView`, `PlannerView`, `CatalogView`, `LearningView`, `SettingsView`, `PlannerTaskRowView`, `WeekHeatmapView`)
-- Design-time дані: `PlannerDesignContext`, `PlannerTaskDesignItem` для попереднього перегляду в VS XAML Designer
-- `MarkupCompilePass1DependsOn` для коректної компіляції XAML у DesignTimeBuild
-
-### Git / GitHub
-
-- Репозиторій на GitHub: `https://github.com/yehoryevtushenko/LEVEL.git`
-- `.gitignore` для build artifacts, `.vs/`, secrets, temp images
-- Гілка роботи: `LevelUp-icon-settings-update`
+- **Платформа:** WPF, патерн **MVVM**, **.NET 9** (`src/LevelUp.UI` — `net9.0-windows`; Domain/Core/Infrastructure — `net9.0`)
+- **Архітектура:** `LevelUp.sln` — Domain (моделі), Core (`PlannerService`, `LearningPlanContextBuilder`), Infrastructure (JSON/SQL, експорт, іконки), UI (ViewModel-и, Views)
+- **Збереження:** JSON offline-first (`%LOCALAPPDATA%\LevelUp\Data\levelup.json`); опційно SQL Server Express через `AdaptiveDataStore`
+- **Інтеграції:** Obsidian (Markdown), Google Calendar (.ics), системний трей, сповіщення
+- **Репозиторій:** `https://github.com/yehoryevtushenko/LEVEL.git`
 
 ---
 
@@ -66,11 +84,11 @@
 - **WeekHeatmapView** — 104 клітинки (4 ряди × UniformGrid), колір за % виконання, клік для вибору тижня, outline для selected
 - **WeekHeatmapPalette** — інтерполяція червоний → жовтий → зелений (0–100%), сірий для майбутніх тижнів
 - **CatalogView** — master-detail: список активностей + форма властивостей з ComboBox іконок і імпортом PNG
-- **LearningView** — створення напрямів, список тем, корзина з restore/permanent delete, AI-контекст
-- **SettingsView** — секції: скидання прогресу, іконки NeonGlow, AI, Obsidian, Google Calendar, сповіщення/трей, база даних
+- **LearningView** — створення напрямів (назва, мета, рівень), список тем, корзина з restore/permanent delete, відображення AI-контексту (`SelectedPathContext`)
+- **SettingsView** — секції: скидання прогресу, іконки NeonGlow, AI (API key, model, base URL, system/user prompt templates), Obsidian, Google Calendar, сповіщення/трей, база даних
 - **AppResources.xaml** — темна палітра (PageBrush, PanelBrush, MintBrush), стилі Nav/NavWindow, IconImageComboBox, IconOptionItemTemplate, HexBrushConverter, BoolToVisibility
 - **Design/** — `PlannerDesignContext`, `PlannerDayDesignGroup`, `PlannerTaskDesignItem` для VS Designer preview
-- **MainViewModel** — центральний VM: навігація, week/month heatmap (104 тижні), Catalog/Learning/Settings commands, IconOptionVm, TaskItemVm, PlannerDayGroupVm, WeekHeatmapCellVm
+- **MainViewModel** — центральний VM: навігація, week/month heatmap (104 тижні), Catalog/Learning/Settings commands, `NewPathGoal`/`NewPathLevel`, `SelectedPathContext`, `SaveAiSettings`, IconOptionVm, TaskItemVm, PlannerDayGroupVm, WeekHeatmapCellVm
 - **TaskItemVm** — binding для PlannerTaskRowView: IconImage через `IconImageHelper`, DayStripeColor за днем тижня, inline edit полів
 - **ToastNotificationWindow / AlertWindow** — спливаючі нагадування та modal alert при настанні часу активності
 - **HideLegacyColorEditor** — приховування застарілого поля «Колір (HEX)» у візуальному дереві
@@ -80,9 +98,9 @@
 - **LevelUpData** — `SchemaVersion` (поточна v6), Tasks, ActivityCatalog, LearningPaths, Database, SavedConnections, CategoryIconPaths, Motivations, App settings
 - **ActivityDefinition** — Icon, Color, IconImagePath, ReminderMinutesBefore, ProgressionType, TransferRule, IncludeInStatistics
 - **PlanTask** — ActivityId, Date, Title, Detail, Area, Minutes, ScheduledTime, GuideUrl, IsDone, IsReserve
-- **LearningPath / LearningTopic** — напрями з темами, IsDeleted/DeletedAt для soft delete, CompletionPercent
+- **LearningPath / LearningTopic** — напрями з метою (`Goal`), рівнем (`Level`), темами, IsDeleted/DeletedAt для soft delete, CompletionPercent
 - **DatabaseSettings / SavedConnectionProfile** — Provider (Json | SqlServerExpress), Server, DatabaseName, Windows auth
-- **AppSettings** — MinimizeToTray, EnableNotifications, ObsidianVaultPath, GoogleCalendarFolder, AI keys/prompts
+- **AppSettings** — MinimizeToTray, EnableNotifications, ObsidianVaultPath, GoogleCalendarFolder, `AiApiKey`, `AiModel`, `AiBaseUrl`, `LearningPlanSystemPrompt`, `LearningPlanUserPromptTemplate`
 - **MotivationQuote** — категорійні мотиваційні фрази для сповіщень
 - **Enums** — Area, ProgressionType, TransferRule, DatabaseProvider
 
@@ -98,7 +116,7 @@
 ### Icons
 
 - **icons.png** — sprite-sheet як WPF Resource у LevelUp.UI.csproj (`Link="icons.png"`)
-- **IconSpriteService** — каталог 10 іконок (Health, Strength, Bike, Music, Programming, Recovery, Study, German, Ukrainian, Gaming), SliceSprite для build tool, ApplyToCatalog для міграції
+- **IconSpriteService** — каталог 10 іконок (Health, Strength, Bike, Music, Programming, Recovery, Study, **German**, **Ukrainian**, Gaming), SliceSprite для build tool, ApplyToCatalog для міграції
 - **IconGridCropper** — 5×2 сітка, центрований square crop, OutputSize 128px
 - **BundledIconCache** — lazy slice sprite в пам'ять один раз, dictionary fileName → ImageSource (Frozen)
 - **ActivityIconService** — ListBundledIconFiles, IsBundledIcon, ImportIcon → UserIconsDirectory, ResolveUserIconPath, CategoryIconPath
@@ -113,8 +131,8 @@
 - **GoogleCalendarExporter** — RFC5545 `.ics`, VEVENT per task, DTSTART/DTEND, escape, STATUS:COMPLETED; default folder `%USERPROFILE%\Documents\LevelUp\Calendar`
 - **TrayService** — NotifyIcon, HideToTray з balloon tip, HandleClosing з MinimizeToTray, context menu
 - **NotificationScheduler** — DispatcherTimer 30s, reminder toast за ReminderMinutesBefore, alert dialog при настанні часу, мотиваційні цитати з Motivations
-- **LearningPlanContextBuilder** — формування контексту (пройдені/поточні/майбутні теми) для AI prompts
-- **PlannerService seed week** — автогенерація типового тижня (вода, SQL/C#, навчання, велосипед, сила, гітара, резервний блок) з NHS guide URLs
+- **LearningPlanContextBuilder** (LevelUp.Core) — автоматичне формування AI-контексту з мети, рівня та стану тем (пройдені / поточна / майбутні) для промптів генерації плану
+- **PlannerService seed week** — автогенерація типового тижня (вода, SQL/C#, математика/німецька, велосипед, сила, гітара, резервний блок) з NHS guide URLs; `PlanForActivity` — розклад активності на до 104 тижнів
 
 ### Git / DevOps
 
