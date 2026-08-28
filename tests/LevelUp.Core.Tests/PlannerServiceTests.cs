@@ -1,4 +1,5 @@
 using LevelUp.Domain;
+using Xunit;
 
 namespace LevelUp.Core.Tests;
 
