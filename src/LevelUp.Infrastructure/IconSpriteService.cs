@@ -97,6 +97,57 @@ public static class IconSpriteService
         return any;
     }
 
+    /// <summary>
+    /// Adds catalog rows for sprite categories that exist in icons.png but were missing
+    /// from an older JSON copy (typical after moving the project to another PC).
+    /// </summary>
+    public static bool EnsureCatalogActivities(LevelUpData data)
+    {
+        var added = false;
+        foreach (var definition in SpriteActivities())
+        {
+            if (data.ActivityCatalog.Any(x => x.Category.Equals(definition.Category, StringComparison.OrdinalIgnoreCase)))
+                continue;
+
+            definition.SortOrder = data.ActivityCatalog.Count;
+            data.ActivityCatalog.Add(definition);
+            added = true;
+        }
+
+        return added;
+    }
+
+    private static IEnumerable<ActivityDefinition> SpriteActivities() =>
+    [
+        Sprite("Постава", "Health", "", "#5EEAD4", ProgressionType.Duration, TransferRule.DoNotTransfer, 20),
+        Sprite("Силове", "Strength", "", "#FB7185", ProgressionType.Repetitions, TransferRule.DoNotTransfer, 45),
+        Sprite("Велосипед", "Bike", "", "#60A5FA", ProgressionType.Distance, TransferRule.DoNotTransfer, 45),
+        Sprite("Навчання", "Study", "", "#FBBF24", ProgressionType.Topics, TransferRule.ReserveBlock, 45),
+        Sprite("Програмування", "Programming", "", "#C084FC", ProgressionType.Topics, TransferRule.DoNotTransfer, 45),
+        Sprite("Гітара", "Music", "", "#F472B6", ProgressionType.Duration, TransferRule.ExtendNextSession, 30),
+        Sprite("Відновлення", "Recovery", "", "#94A3B8", ProgressionType.Duration, TransferRule.DoNotTransfer, 25),
+        Sprite("Українська школа", "Ukrainian", "🇺🇦", "#FACC15", ProgressionType.Topics, TransferRule.ReserveBlock, 45),
+        Sprite("Німецька школа", "German", "🇩🇪", "#93C5FD", ProgressionType.Topics, TransferRule.ReserveBlock, 45),
+        Sprite("Ігри", "Gaming", "", "#A78BFA", ProgressionType.Duration, TransferRule.DoNotTransfer, 30)
+    ];
+
+    private static ActivityDefinition Sprite(
+        string name, string category, string icon, string color,
+        ProgressionType progression, TransferRule transfer, int minutes) => new()
+    {
+        Name = name,
+        Category = category,
+        Icon = icon,
+        Color = color,
+        Description = name,
+        ProgressionType = progression,
+        TransferRule = transfer,
+        DefaultDurationMinutes = minutes,
+        IncludeInStatistics = true,
+        ReminderMinutesBefore = 5,
+        IconImagePath = CategoryToFileName[category]
+    };
+
     private static void CropCell(Image source, int col, int row, string destination)
     {
         var srcSquare = IconGridCropper.GetIconSquare(source.Width, source.Height, col, row);

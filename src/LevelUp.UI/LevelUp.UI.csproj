@@ -6,6 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <ApplicationIcon>..\..\Neo.ico</ApplicationIcon>
     <UserSecretsId>8d9d4aa0-92ef-4c43-a874-1df8560dfd3b</UserSecretsId>
     <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
   </PropertyGroup>
@@ -29,5 +30,6 @@
   <!-- Sprite sheet ships inside the assembly — required for store/MSIX installs. -->
   <ItemGroup>
     <Resource Include="..\..\icons.png" Link="icons.png" />
+    <Resource Include="..\..\Neo.ico" Link="Neo.ico" />
   </ItemGroup>
 </Project>

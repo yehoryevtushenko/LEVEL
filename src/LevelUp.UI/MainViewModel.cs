@@ -161,10 +161,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public async Task InitializeAsync()
     {
         await _planner.InitializeAsync();
-        if (_planner.Data.SchemaVersion < 6)
+        var catalogRestored = IconSpriteService.EnsureCatalogActivities(_planner.Data);
+        if (_planner.Data.SchemaVersion < 7 || catalogRestored)
         {
             IconSpriteService.ApplyToCatalog(_planner.Data);
-            _planner.Data.SchemaVersion = 6;
+            _planner.Data.SchemaVersion = 7;
             await _planner.SaveActivityCatalogAsync();
         }
 
@@ -684,7 +685,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
 
         await _planner.ResetAllProgressAsync(anchor);
+        IconSpriteService.EnsureCatalogActivities(_planner.Data);
         IconSpriteService.ApplyToCatalog(_planner.Data);
+        _planner.Data.SchemaVersion = 7;
         await _planner.SaveActivityCatalogAsync();
 
         Catalog.Clear();
