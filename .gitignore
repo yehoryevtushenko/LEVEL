@@ -21,6 +21,7 @@ project.fragment.lock.json
 # OS / local
 desktop.ini
 Thumbs.db
+*.lnk
 
 # Secrets
 .env

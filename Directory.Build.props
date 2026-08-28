@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Lets Cloud Agents restore the WPF project on Linux. Windows VS ignores this. -->
+    <EnableWindowsTargeting Condition="$([MSBuild]::IsOSUnixLike())">true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>

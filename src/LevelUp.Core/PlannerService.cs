@@ -101,7 +101,7 @@ public sealed class PlannerService(IDataStore store) : IPlannerService
     private static DateOnly Monday(DateOnly d) => d.AddDays(-((int)d.DayOfWeek + 6) % 7);
     private static bool IsScheduled(string category, int day) => category switch { "Health" or "Programming" or "Study" => true, "Bike" => day is 0 or 3, "Strength" => day is 1 or 4 or 5, "Recovery" => day is 2 or 6, "Music" => day is 1 or 5, _ => false };
     private static string ScheduleTime(string category) => category switch { "Health" => "10:30", "Programming" => "12:00", "Study" => "14:00", "Bike" or "Strength" or "Recovery" => "17:00", "Music" => "19:00", _ => "—" };
-    private static string ModernIcon(string category) => category switch { "Health" => "", "Strength" => "", "Bike" => "", "Study" => "", "Programming" => "", "Music" => "", "Recovery" => "", _ => "" };
+    private static string ModernIcon(string category) => category switch { "Health" => "", "Strength" => "", "Bike" => "", "Study" => "", "Programming" => "", "Music" => "", "Recovery" => "", "Ukrainian" => "🇺🇦", "German" => "🇩🇪", "Gaming" => "", _ => "" };
     private static string DefaultGuide(Area area) => area switch { Area.Strength => "https://www.nhs.uk/live-well/exercise/strength-and-flex-exercise-plan-how-to-videos/", Area.Health or Area.Recovery => "https://www.nhs.uk/live-well/exercise/flexibility-exercises/", Area.Bike => "https://www.nhs.uk/live-well/exercise/", _ => "" };
     private static List<MotivationQuote> DefaultMotivations() =>
     [
@@ -123,7 +123,10 @@ internal static class Defaults
         A("Навчання", "Study", "", "#FBBF24", ProgressionType.Topics, TransferRule.ReserveBlock, 45),
         A("Програмування", "Programming", "", "#C084FC", ProgressionType.Topics, TransferRule.DoNotTransfer, 45),
         A("Гітара", "Music", "", "#F472B6", ProgressionType.Duration, TransferRule.ExtendNextSession, 30),
-        A("Відновлення", "Recovery", "", "#94A3B8", ProgressionType.Duration, TransferRule.DoNotTransfer, 25)
+        A("Відновлення", "Recovery", "", "#94A3B8", ProgressionType.Duration, TransferRule.DoNotTransfer, 25),
+        A("Українська школа", "Ukrainian", "🇺🇦", "#FACC15", ProgressionType.Topics, TransferRule.ReserveBlock, 45),
+        A("Німецька школа", "German", "🇩🇪", "#93C5FD", ProgressionType.Topics, TransferRule.ReserveBlock, 45),
+        A("Ігри", "Gaming", "", "#A78BFA", ProgressionType.Duration, TransferRule.DoNotTransfer, 30)
     };
     private static ActivityDefinition A(string name, string category, string icon, string color, ProgressionType progression, TransferRule transfer, int minutes, int reminder = 5) => new() { Name = name, Category = category, Icon = icon, Color = color, Description = name, ProgressionType = progression, TransferRule = transfer, DefaultDurationMinutes = minutes, IncludeInStatistics = true, ReminderMinutesBefore = reminder };
 }
